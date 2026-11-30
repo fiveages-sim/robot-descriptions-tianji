@@ -67,6 +67,22 @@ ocs2_arm_controller:
     compliance_hybrid_dls_lambda: 0.05         # DLS 正则化
     compliance_hybrid_qp_lambda: 0.1           # QP 正则化，速度/位置限位在求解内处理
 
+    # ── 自碰撞（逆解内的速度约束 + 兜底停机）──
+    # 距离 d 与梯度 ∂d/∂q 由 selfCollision.collisionLinkPairs 在指令构型上算：
+    # ḋ = ∂d/∂q·q̇ ≥ −ξ(d) 直接进逆解，手臂在求解阶段就会沿约束滑动。
+    compliance_collision_avoid_enable: true
+    compliance_collision_safe_distance: 0.02      # [m] 允许停住的最小间隙
+    compliance_collision_activate_distance: 0.06  # [m] 进入该距离开始约束
+    compliance_collision_approach_vel: 0.02       # [m/s] 允许的最大接近速度
+    compliance_collision_check_hz: 50.0           # 距离/梯度刷新频率（粗筛后每拍约 3 对）
+    # 单次最多跑 FCL 的对数 + 时间预算。collider:=convex（默认，BVH 网格）时
+    # 单对网格-网格实测 ~70 ms（即使相距 1.6 m），500 Hz 里根本不可用 —— 规划
+    # URDF 请改 collider:=simple（圆柱，整次检测 ~5 µs）。这两项只是兜底。
+    compliance_collision_max_pairs: 12.0
+    compliance_collision_budget_us: 500.0         # 0 = 不限
+    # 兜底：仍低于 selfCollision.minimumDistance 时保持实测位置并转 HOLD。
+    compliance_collision_guard_enable: true
+
     # ── 力信号与零力校准 ──
     # wrench EMA：α 太小（如 0.10）时滤波滞后大，接触刚性物体时相位裕度不足 → 力振荡。
     # 噪声大时减小，抗动态振荡时增大（建议 0.15~0.25）。
