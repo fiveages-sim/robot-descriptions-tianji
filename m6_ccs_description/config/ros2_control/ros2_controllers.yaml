@@ -1,20 +1,5 @@
-# Dual-arm default (no explicit end-effector type)
+# Dual-arm default (no explicit end-effector type).
+# Gripper / hand controllers come from EEF compose when type / left_type / right_type is set.
 controller_manager:
   ros__parameters:
-    left_gripper_controller:
-      type: adaptive_gripper_controller/AdaptiveGripperController
-
-    right_gripper_controller:
-      type: adaptive_gripper_controller/AdaptiveGripperController
-
-left_gripper_controller:
-  ros__parameters:
-    update_rate: 50  # Hz
-    joint: left_gripper_joint
-    use_effort_interface: false
-
-right_gripper_controller:
-  ros__parameters:
-    update_rate: 50  # Hz
-    joint: right_gripper_joint
-    use_effort_interface: false
+    update_rate: 500

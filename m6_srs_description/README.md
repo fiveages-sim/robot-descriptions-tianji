@@ -1,53 +1,47 @@
 # Tianji Marvin M6-S SRS Description
 
-This package contains the description files for Rokae AR5 Manipulator.
+Marvin M6 SRS 单臂描述包。
+
+![m6_srs](../.images/m6_srs.png)
 
 ## 1. Build
 
 ```bash
 cd ~/ros2_ws
 colcon build --packages-up-to m6_srs_description --symlink-install
+source ~/ros2_ws/install/setup.bash
 ```
 
-## 2. Visualize the robot
+## 2. Visualize
 
-* Left Arm
-    ```bash
-    source ~/ros2_ws/install/setup.bash
-    ros2 launch robot_common_launch manipulator.launch.py robot:=m6_srs
-    ```
-  ![m6_srs](../.images/m6_srs.png)
-* Right Arm
-    ```bash
-    source ~/ros2_ws/install/setup.bash
-    ros2 launch robot_common_launch manipulator.launch.py robot:=m6_srs type:=right
-    ```
+* 左臂（默认）
 
-## 3. OCS2 Demo
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_common_launch manipulator.launch.py robot:=m6_srs collider:=simple
+```
 
-### 3.1 Official OCS2 Mobile Manipulator Demo
+* 右臂
 
-* Left Arm
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=m6_srs
-  ```
-* Right Arm
-  ```bash
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=m6_srs type:=right
-  ```
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_common_launch manipulator.launch.py robot:=m6_srs type:=right collider:=simple
+```
 
-### 3.2 OCS2 Arm Controller Demo
+## 3. Control
 
-* Mock Components
-  ```bash
-  # Left Arm
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_srs 
-  ```
-    ```bash
-  # Right Arm
-  source ~/ros2_ws/install/setup.bash
-  ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_srs type:=right
-  ```
+* Mock
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_srs
+ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_srs type:=right
+```
+
+* OCS2 规划
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=m6_srs
+ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=m6_srs type:=right
+```
