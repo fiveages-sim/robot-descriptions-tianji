@@ -258,7 +258,7 @@ selfCollision
 homeJointReference
 {
     activate                        true
-    activateDefault                 true
+    activateDefault                 false
     mu                              1e-3
     excludeJointIndices
     {
@@ -288,4 +288,11 @@ joint67Coupling
         j6Index 12
         j7Index 13
     }
+}
+
+bimanualCoupling
+{
+    activate                        true
+    muPosition                      100.0
+    muOrientation                   12.5
 }
