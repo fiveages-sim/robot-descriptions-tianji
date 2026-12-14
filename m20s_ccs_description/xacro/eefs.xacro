@@ -85,7 +85,9 @@
 	<xacro:macro name="SideEndEffectorLinkerHand" params="side hand_type eef_fixed_joints">
 		<xacro:if value="${hand_type == 'ruiyan_h2'}">
 			<xacro:include filename="$(find ruiyan_description)/xacro/h2.xacro"/>
-			<xacro:ruiyan_h2_side side="${side}" fixed_joints="${eef_fixed_joints}"/>
+			<xacro:ruiyan_h2_side side="${side}" fixed_joints="${eef_fixed_joints}"
+				adapter_yaw="${-pi/2}" six_hole="true"
+				hand_yaw="${pi/3 if side == 'right' else 2*pi/3}"/>
 		</xacro:if>
 		<xacro:if value="${hand_type == 'linkerhand_o6'}">
 			<xacro:include filename="$(find linkerhand_description)/xacro/o6.xacro"/>
