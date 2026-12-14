@@ -113,6 +113,58 @@ ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_ccs hardware:=real type
   left_ee_drive_type:=ethernet right_ee_drive_type:=ethernet
 ```
 
+### 力传感器（KWR75）
+
+FT 由 `xacro/ros2_control/ft_sensor_systems.xacro` 的 `side_ft_sensor_system` 宏导出为
+`left_ft_sensor` / `right_ft_sensor`（`type="sensor"`）。传输方式换成什么都不改这两个名字，
+所以控制器和 broadcaster 只需要一份配置。
+
+**读取帧率取 250 Hz，不是 500**。宏参数 `rw_rate:=250` 是这个 sensor 组的读写周期上限：
+
+- 读取路径已改成「后台线程持续排空串口 + 缓存最新帧」，`read()` 只做一次无锁 memcpy
+  （~µs 量级），不占用实时环时间 —— 提高频率不会把 RT 环拖慢；
+- 但**采样率由物理链路决定**：28 字节帧 @115200 8N1 = 2.431 ms/帧 → 最高 **411 Hz**，
+  链路本身到不了 500 Hz。取 250 Hz 能保证每一拍都有新帧，同时把这路在实时环里的调用
+  次数减半；
+- 若将来把 `baudrate` 提到 460800 / 921600，再把 `rw_rate` 同步提高。
+
+**`frame_id` 用 `*_tcp` 而不是 `*_eef`**。KWR75 的原点在腕部/TCP，而 `*_eef` 是工具
+尖端；力臂原点选错会让力矩分量带上固定偏差，负载平衡（重力/质心辨识）要更久才收敛，
+表现为「刚上电那几秒力矩读数一直在爬」。`config/ros2_control/common.yaml` 里
+broadcaster 的 `frame_id` 与 `xacro/ros2_control/marvin_hardware.xacro` 里的
+`left_ft_frame_id` / `right_ft_frame_id` 保持同一取值，改一处要两处一起改。
+
+### 柔顺控制参数：`config/ros2_control/compliance.yaml`
+
+`COMPLIANCE`（`fsm_command=5`）的参数放在 `config/ros2_control/compliance.yaml`，由独立的
+`robot_common_launch` 包（`robot-descriptions-common` 仓库）在配置链里 `common.yaml`
+之后、主配置之前叠加，优先级 **`common` < `compliance` < 主配置**。没有这个文件的机型
+加载逻辑自动跳过，行为不变。
+
+m6_ccs 是 14 关节分体双臂、**没有腰部**，所以文件里只有 `ocs2_arm_controller:` 一段
+（`ocs2_wbc_controller` 的全身参数在 `w2_description` 那边）。文件按控制律分段，每段都
+带该参数的由来与失效条件：
+
+| 段 | 内容 |
+|----|------|
+| 力控接近 | 两段式：`\|F\|<contact_eps` 时匀速接近，超过后切导纳；接近速度 2 mm/s |
+| 轴选择与目标力 | `compliance_task_selection` + `force_setpoint` |
+| 位控轴 `S=0` | `v = K/(1+D)·Δx + I` |
+| 力控轴 `S=1` | `v = (F_err + I·leak)/D`，再经 `vel_lpf` 低通；`\|F_err\|<deadband` 输出 0 防重力残差漂移 |
+| 速度与位移限幅 | 进 QP/DLS 前的 `v_des` 与行程上限 |
+| 逆解 | `qdot = J⁺_DLS · v` |
+| 自碰撞 | 距离梯度进逆解 + 兜底转 HOLD |
+| 力信号与零力校准 | `wrench_lpf_alpha`、清零周期与持续时间 |
+| 遥操作与坐标系 | `compliance_teleop_base_frame` 等 |
+
+护栏参数已收敛为 2 项，接近速度 2 mm/s。
+
+**自碰撞要留意 collider 的选择**：`compliance_collision_*` 这组参数只在
+`selfCollision.collisionLinkPairs` 有配置时才有意义。而 `collider:=convex`（默认，BVH
+网格）单对网格-网格实测约 **70 ms**（即使两者相距 1.6 m），在 500 Hz 环路里根本不可用
+—— 用于规划/力控的 launch 请显式传 `collider:=simple`（圆柱，整次检测约 5 µs）。
+`compliance_collision_max_pairs` / `_budget_us` 只是兜底，不能替代这个选择。
+
 ## 4. 末端执行器
 
 ### 驱动键

@@ -1,0 +1,53 @@
+# COMPLIANCE 力位混合控制（fsm_command=5）
+# 调参和诊断见 arms_ros2_control/libraries/arms_controller_common/README.md
+
+ocs2_arm_controller:
+  ros__parameters:
+    compliance_hybrid_force_approach_vel: 0.002  # 增大则接近更快，首触冲击可能增大 [m/s 或 rad/s]
+    compliance_hybrid_force_vmax: [0.002, 0.002, 0.002, 0.05, 0.05, 0.05]  # 同时限制推进与退让速度 [m/s, rad/s]
+
+    compliance_task_selection: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # [Fx,Fy,Fz,Mx,My,Mz]，1 力控，0 位控
+    compliance_force_setpoint: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 目标力和力矩 [N, N·m]
+    compliance_force_feedback_sign: -1.0  # 按传感器和控制坐标系核对反馈符号
+
+    compliance_hybrid_pos_stiffness: [15.0, 15.0, 15.0, 10.0, 10.0, 10.0]  # 增大加快跟踪，受外环速率上限约束 [1/s]
+    compliance_hybrid_pos_damping:   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 增大降低位置比例增益
+    compliance_hybrid_pos_ki: 0.0  # 增大加快消除位置残差，也易过冲
+    compliance_hybrid_pos_ki_max: 0.02  # 限制位置积分贡献
+
+    compliance_hybrid_force_damping: [8000.0, 8000.0, 8000.0, 400.0, 400.0, 400.0]  # 增大则接触响应更慢，受阻尼下限约束
+    compliance_hybrid_force_ki: 1.0  # 增大加快消差，也易过冲
+    compliance_hybrid_force_ki_max: 5.0  # 增大允许更多积分累积 [N, N·m]
+    compliance_hybrid_force_ki_leak: 1.0  # 增大使积分更快衰减 [1/s]
+    compliance_hybrid_force_deadband: 0.5  # 增大减少漂移，也降低小误差灵敏度 [N, N·m]
+    compliance_force_vel_lpf_alpha: 0.15  # 减小使加速更平滑
+    compliance_hybrid_force_contact_eps: 1.0  # 增大推迟进入接触，0 关闭门控 [N, N·m]
+
+    compliance_hybrid_cart_vmax: [0.15, 0.15, 0.15, 0.6, 0.6, 0.6]  # 增大放宽末端速度限制 [m/s, rad/s]
+    compliance_hybrid_force_xmax_lin: 0.2  # 力控平移行程上限 [m]
+    compliance_hybrid_force_xmax_ang: 0.3  # 力控旋转行程上限 [rad]
+    compliance_hybrid_force_xmax_margin_ratio: 0.2  # 增大则更早减速
+    compliance_hybrid_joint_vmax: 0.8  # 关节速度上限 [rad/s]
+    compliance_hybrid_joint_limit_margin: 0.02  # 增大则离限位更远 [rad]
+
+    compliance_hybrid_inverse_method: QP  # QP 在求解中处理关节速度盒
+    compliance_hybrid_dls_lambda: 0.05  # 增大抑制奇异放大，仅 DLS 生效
+    compliance_hybrid_qp_lambda: 0.1  # 增大抑制关节速度，弱方向跟踪变差
+
+    compliance_collision_avoid_enable: true  # 在逆解中约束自碰撞接近速度
+    compliance_collision_safe_distance: 0.02  # 增大保留更多间隙 [m]
+    compliance_collision_activate_distance: 0.06  # 增大则更早开始避碰 [m]
+    compliance_collision_approach_vel: 0.02  # 减小则接近更慢 [m/s]
+    compliance_collision_check_hz: 50.0  # 增大刷新更快，计算开销更高 [Hz]
+    compliance_collision_max_pairs: 12.0  # 增大可检查更多碰撞对
+    compliance_collision_budget_us: 500.0  # 提高可用计算时间，0 不限 [µs]
+    compliance_collision_guard_enable: true  # 越过停机阈值时转 HOLD
+
+    compliance_wrench_lpf_alpha: 0.15  # 减小使测力更平滑，延迟更大
+    compliance_zero_cal_duration: 0.5  # 增大延长采样窗口 [s]
+    compliance_zero_cal_settle: 0.0  # 增大延后开始采样 [s]
+    compliance_zero_cal_still_vel: 0.02  # 降低则静止判定更严格 [rad/s]
+    compliance_gravity_accel: 9.81  # 重力补偿用加速度 [m/s²]
+    compliance_ft_timeout_sec: 0.2  # 增大则更晚判定反馈超时 [s]
+    compliance_teleop_enable: true  # 接收遥操作目标
+    compliance_gravity_frame: world  # 重力参考系
