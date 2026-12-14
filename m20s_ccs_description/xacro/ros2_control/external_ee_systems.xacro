@@ -3,24 +3,26 @@
 
 	<!-- ============================================================================
 	     M20S-CCS 自有的外接末端（usb / usb_can）系统定义。不依赖 m6_ccs_description，
-	     也不再引用公共描述包的 side_systems.xacro，全部宏在此内联，可独立引入。
+	     外接硬件系统宏全部在此内联，不引用公共描述包的 side_systems.xacro。
 
 	     仅覆盖本包 xacro/eefs.xacro 中已支持的末端（其余末端无外接路径）：
 	       - LinkerHand O6 / L6 / O7 : usb_can（SocketCAN）与 usb（Modbus RTU）
+	       - 睿研 H2              : usb_can（SocketCAN）
 	       - ChangingTek AG2F90-D    : usb（外接 RS485，走 modbus_ros2_control/ModbusHardware）
 	       - Jodell RG75             : usb（外接 RS485，走 modbus_ros2_control/ModbusHardware）
 	     末端为臂体总线（marvin / tianji_can）时不生成任何外接 system，仅在末尾调用
 	     ft_sensor_systems（与 M6 行为等价）。
 
-	     rw_rate 为空字符串时不下发该属性，保留各硬件默认值（LinkerHand USB-CAN 默认 50）。
+	     rw_rate 为空时使用硬件默认值，H2 的控制与轮询频率默认均为 50 Hz。
 	     ============================================================================ -->
 
+	<xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/ry_h2_w0611.xacro"/>
 	<xacro:include filename="$(find m20s_ccs_description)/xacro/ros2_control/end_effector_interfaces.xacro"/>
 	<xacro:include filename="$(find m20s_ccs_description)/xacro/ros2_control/ft_sensor_systems.xacro"/>
 
-	<!-- 可选 rw_rate：为空时不下发该属性，保留 ros2_control / 硬件默认。
+	<!-- 可选 rw_rate：未指定固定轮询频率的系统可省略该属性。
 	     注意 xacro:attribute 只在其直接父元素上生效（放进 xacro:if 会被丢弃），
-	     且 block 参数仅接受单个子元素；因此每个 side system 用 if/unless 包裹各自的
+	     且 block 参数仅接受单个子元素；因此需省略该属性的系统用 if/unless 包裹各自的
 	     *_content 宏，硬件与接口内容只定义一次。 -->
 
 	<!-- LinkerHand 外接 USB 串口（Modbus RTU）。 -->
@@ -84,6 +86,26 @@
 		</xacro:unless>
 	</xacro:macro>
 
+	<!-- 睿研 H2 外接 USB-CAN（SocketCAN）。 -->
+	<xacro:macro name="ruiyan_usb_can_side_system_content" params="side can_interface poll_hz">
+		<hardware>
+			<plugin>can_ros2_control/RyH2W0611CanHardware</plugin>
+			<param name="can_interface">${can_interface}</param>
+			<param name="poll_hz">${poll_hz}</param>
+			<param name="response_timeout_ms">3</param>
+			<param name="initial_max_vel">0.9</param>
+			<param name="initial_max_torqe">0.5</param>
+		</hardware>
+		<xacro:ry_h2_w0611_interfaces name="${side}_hand" position_command="true"/>
+	</xacro:macro>
+
+	<xacro:macro name="ruiyan_usb_can_side_system" params="side can_interface rw_rate:=''">
+		<xacro:property name="rate" value="${rw_rate if rw_rate != '' else 50}"/>
+		<ros2_control name="ry_h2_w0611_${side}_can_system" type="system" rw_rate="${rate}">
+			<xacro:ruiyan_usb_can_side_system_content side="${side}" can_interface="${can_interface}" poll_hz="${rate}"/>
+		</ros2_control>
+	</xacro:macro>
+
 	<!-- 外接 RS485 夹爪：ChangingTek AG2F90-D / Jodell RG75。
 	     物理链路是外接 RS485，配置键仍写 usb（串口设备不一定是 USB）。 -->
 	<xacro:macro name="changingtek_usb_side_system_content" params="side variant serial_port">
@@ -145,6 +167,14 @@
 		right_ft:=$(arg right_ft)
 		usb_left_ft_port:=$(arg usb_left_ft_port)
 		usb_right_ft_port:=$(arg usb_right_ft_port)">
+
+		<!-- 睿研 H2：外接 SocketCAN -->
+		<xacro:if value="${left_drive_type == 'usb_can' and left_hand_type == 'ruiyan_h2'}">
+			<xacro:ruiyan_usb_can_side_system side="left" can_interface="${left_ee_can_interface}" rw_rate="${left_ee_rw_rate}"/>
+		</xacro:if>
+		<xacro:if value="${right_drive_type == 'usb_can' and right_hand_type == 'ruiyan_h2'}">
+			<xacro:ruiyan_usb_can_side_system side="right" can_interface="${right_ee_can_interface}" rw_rate="${right_ee_rw_rate}"/>
+		</xacro:if>
 
 		<!-- LinkerHand O6 / L6 / O7：外接 SocketCAN -->
 		<xacro:if value="${left_drive_type == 'usb_can' and (left_hand_type == 'linkerhand_o6' or left_hand_type == 'linkerhand_l6' or left_hand_type == 'linkerhand_o7')}">

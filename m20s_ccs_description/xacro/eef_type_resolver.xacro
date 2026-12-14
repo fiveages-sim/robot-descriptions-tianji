@@ -5,7 +5,7 @@
   M20S-CCS end-effector type resolver.
   Supported keys:
     grippers: rg75, rg75_heavy, erg32, ag2f90/ag2f90_d, ag2f90_c, ag2f90_c_soft, ag2f120s, ag2f120s_d
-    hands: linkerhand_o6, linkerhand_l6, linkerhand_o7
+    hands: ruiyan_h2, linkerhand_o6, linkerhand_l6, linkerhand_o7
 -->
 
 	<xacro:macro name="set_side_eef_types" params="side type_key">
@@ -38,6 +38,9 @@
 		</xacro:if>
 		<xacro:if value="${type_key == 'ag2f120s_d'}">
 			<xacro:property name="${side}_gripper_type" value="ag2f120s_d" scope="parent"/>
+		</xacro:if>
+		<xacro:if value="${type_key == 'ruiyan_h2'}">
+			<xacro:property name="${side}_hand_type" value="ruiyan_h2" scope="parent"/>
 		</xacro:if>
 		<xacro:if value="${type_key == 'linkerhand_o6'}">
 			<xacro:property name="${side}_hand_type" value="linkerhand_o6" scope="parent"/>

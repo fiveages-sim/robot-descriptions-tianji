@@ -5,6 +5,7 @@
 	<xacro:include filename="$(find jodell_description)/xacro/ros2_control/ERG32.xacro"/>
 	<xacro:include filename="$(find changingtek_description)/xacro/ros2_control/AG2F90-C.xacro"/>
 	<xacro:include filename="$(find changingtek_description)/xacro/ros2_control/AG2F120S.xacro"/>
+	<xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/h2.xacro"/>
 	<xacro:include filename="$(find linkerhand_description)/xacro/ros2_control/o6.xacro"/>
 	<xacro:include filename="$(find linkerhand_description)/xacro/ros2_control/o7.xacro"/>
 
@@ -24,6 +25,9 @@
 	</xacro:macro>
 
 	<xacro:macro name="side_hand_interfaces" params="side hand_type">
+		<xacro:if value="${hand_type == 'ruiyan_h2'}">
+			<xacro:ruiyan_h2_interfaces name="${side}_hand"/>
+		</xacro:if>
 		<xacro:if value="${hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_l6'}">
 			<xacro:linkerhand_o6_interfaces name="${side}_hand"/>
 		</xacro:if>

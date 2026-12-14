@@ -83,6 +83,10 @@
 	</xacro:macro>
 
 	<xacro:macro name="SideEndEffectorLinkerHand" params="side hand_type eef_fixed_joints">
+		<xacro:if value="${hand_type == 'ruiyan_h2'}">
+			<xacro:include filename="$(find ruiyan_description)/xacro/h2.xacro"/>
+			<xacro:ruiyan_h2_side side="${side}" fixed_joints="${eef_fixed_joints}"/>
+		</xacro:if>
 		<xacro:if value="${hand_type == 'linkerhand_o6'}">
 			<xacro:include filename="$(find linkerhand_description)/xacro/o6.xacro"/>
 			<xacro:LinkerHandO6 name="${side}_hand" direction="${1 if side == 'left' else -1}" use_flange="true" fixed_joints="${eef_fixed_joints}"/>
@@ -128,7 +132,7 @@
 			</joint>
 		</xacro:if>
 
-		<xacro:if value="${hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_l6' or hand_type == 'linkerhand_o7'}">
+		<xacro:if value="${hand_type == 'ruiyan_h2' or hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_l6' or hand_type == 'linkerhand_o7'}">
 			<link name="${side}_eef"/>
 			<joint name="${side}_eef_joint" type="fixed">
 				<parent link="${side}_hand_eef"/>
@@ -139,10 +143,10 @@
 
 	<xacro:macro name="SideEndEffector" params="side hand_type gripper_type gripper_pad eef_fixed_joints:=false">
 		<xacro:if value="${eef_fixed_joints}">
-			<xacro:if value="${hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_o7' or hand_type == 'linkerhand_l6'}">
+			<xacro:if value="${hand_type == 'ruiyan_h2' or hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_o7' or hand_type == 'linkerhand_l6'}">
 				<xacro:SideEndEffectorLinkerHand side="${side}" hand_type="${hand_type}" eef_fixed_joints="true"/>
 			</xacro:if>
-			<xacro:unless value="${hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_o7' or hand_type == 'linkerhand_l6'}">
+			<xacro:unless value="${hand_type == 'ruiyan_h2' or hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_o7' or hand_type == 'linkerhand_l6'}">
 				<xacro:if value="${gripper_type == 'ag2f90_c' or gripper_type == 'ag2f90_d'}">
 					<xacro:AG2F90-C name="${side}" use_flange="true" pad="${gripper_pad}" kinematic_only="true"/>
 					<joint name="${side}_gripper_base_joint" type="fixed">
@@ -222,7 +226,7 @@
 				</joint>
 			</xacro:if>
 
-			<xacro:if value="${hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_o7' or hand_type == 'linkerhand_l6'}">
+			<xacro:if value="${hand_type == 'ruiyan_h2' or hand_type == 'linkerhand_o6' or hand_type == 'linkerhand_o7' or hand_type == 'linkerhand_l6'}">
 				<xacro:SideEndEffectorLinkerHand side="${side}" hand_type="${hand_type}" eef_fixed_joints="false"/>
 			</xacro:if>
 		</xacro:unless>

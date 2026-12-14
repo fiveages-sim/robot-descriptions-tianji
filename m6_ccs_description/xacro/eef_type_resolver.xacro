@@ -35,6 +35,9 @@
         <xacro:if value="${type_key == 'ag2f120s_d'}">
             <xacro:property name="${side}_gripper_type" value="ag2f120s_d" scope="parent"/>
         </xacro:if>
+        <xacro:if value="${type_key == 'ruiyan_h2'}">
+            <xacro:property name="${side}_hand_type" value="ruiyan_h2" scope="parent"/>
+        </xacro:if>
         <xacro:if value="${type_key == 'linkerhand_o6'}">
             <xacro:property name="${side}_hand_type" value="linkerhand_o6" scope="parent"/>
         </xacro:if>
