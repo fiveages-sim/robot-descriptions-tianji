@@ -137,7 +137,8 @@ ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_ccs hardware:=real type
 | `ag2f120s` / `ag2f120s_d` | ChangingTek AG2F120S | ✅ | — | — | — | — |
 | `epgi180` | Eincinx EPGI180 | ✅ | — | — | — | — |
 | `marvin_gripper` / `marvin_gripper45` | Marvin 夹爪 | ✅ | — | — | — | — |
-| `linkerhand_o6` / `l6` / `o7` | LinkerHand | ✅ | — | ✅ | ✅ | — |
+| `linkerhand_o6` / `linkerhand_l6` / `linkerhand_o7` | LinkerHand | ✅ | — | ✅ | ✅ | — |
+| `ruiyan_h2` | 睿研 H2（RY-H2-W0611） | — | — | — | ✅ | — |
 | `freedom_v1` | Freedom V1 | ✅ | ✅ | ✅ | ✅ | — |
 | `freedom_v2` | Freedom V2 | ✅ | — | ✅ | — | — |
 | `inspire_e2` | Inspire RH56E2 | — | — | ✅ | ✅ | — |
@@ -147,6 +148,8 @@ ros2 launch ocs2_arm_controller demo.launch.py robot:=m6_ccs hardware:=real type
 | `dh_3_7` | DH-3-7 | — | — | ✅ | — | — |
 | `wuji_hand2` | 舞肌 Hand2 | — | — | — | — | ✅ |
 
+- H2 使用经典 CAN 1 Mbit/s。双手的电机 ID 均为 1～6，`left_ee_can_interface` 和 `right_ee_can_interface` 应分别连接两条独立总线。
+- M6 使用四孔转接件，当前装配角度下定位销孔未对齐。
 - `tianji_can` 仅 **freedom_v1** / **inspire_f2**；其余仍走 `marvin` 或外接。
 - 外接 RS485 夹爪仅 **rg75**、**ag2f90_d**（配置键仍写 `usb`）。
 - `inspire_e2` 不走 Marvin；现场 Inspire 用 `inspire_f2`。

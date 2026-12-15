@@ -114,7 +114,11 @@ ros2 launch ocs2_arm_controller demo.launch.py robot:=m20s_ccs hardware:=real ty
 | `ag2f90` / `ag2f90_d` | ChangingTek AG2F90-D | ✅ | ✅ | ✅ | — |
 | `ag2f90_c` / `ag2f90_c_soft` | ChangingTek AG2F90-C | ✅ | ✅ | — | — |
 | `ag2f120s` / `ag2f120s_d` | ChangingTek AG2F120S | ✅ | ✅ | — | — |
-| `linkerhand_o6` / `l6` / `o7` | LinkerHand | ✅ | ✅ | ✅ | ✅ |
+| `linkerhand_o6` / `linkerhand_l6` / `linkerhand_o7` | LinkerHand | ✅ | ✅ | ✅ | ✅ |
+| `ruiyan_h2` | 睿研 H2（RY-H2-W0611） | — | — | — | ✅ |
+
+- H2 使用经典 CAN 1 Mbit/s。双手的电机 ID 均为 1～6，`left_ee_can_interface` 和 `right_ee_can_interface` 应分别连接两条独立总线。
+- M20S 使用六孔转接件模型，尚未完成实物装配验证。
 
 ## 5. 配置示例
 
