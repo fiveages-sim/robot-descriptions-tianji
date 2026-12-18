@@ -6,8 +6,11 @@ ocs2_arm_controller:
     compliance_hybrid_force_approach_vel: 0.002  # 增大则接近更快，首触冲击可能增大 [m/s 或 rad/s]
     compliance_hybrid_force_vmax: [0.002, 0.002, 0.002, 0.05, 0.05, 0.05]  # 同时限制推进与退让速度 [m/s, rad/s]
 
-    compliance_task_selection: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # [Fx,Fy,Fz,Mx,My,Mz]，1 力控，0 位控
-    compliance_force_setpoint: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 目标力和力矩 [N, N·m]
+    # 左右臂各自独立的轴选择与目标力；无 FT 的一侧即使勾选力控也不计算（保持不动）。
+    compliance_task_selection_left: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 左臂 [Fx,Fy,Fz,Mx,My,Mz]，1 力控，0 位控
+    compliance_task_selection_right: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 右臂独立设置
+    compliance_force_setpoint_left: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 左臂目标力和力矩 [N, N·m]
+    compliance_force_setpoint_right: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 右臂目标力和力矩 [N, N·m]
     compliance_force_feedback_sign: -1.0  # 按传感器和控制坐标系核对反馈符号
 
     compliance_hybrid_pos_stiffness: [15.0, 15.0, 15.0, 10.0, 10.0, 10.0]  # 增大加快跟踪，受外环速率上限约束 [1/s]

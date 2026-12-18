@@ -148,7 +148,7 @@ m6_ccs 是 14 关节分体双臂、**没有腰部**，所以文件里只有 `ocs
 | 段 | 内容 |
 |----|------|
 | 力控接近 | 两段式：`\|F\|<contact_eps` 时匀速接近，超过后切导纳；接近速度 2 mm/s |
-| 轴选择与目标力 | `compliance_task_selection` + `force_setpoint` |
+| 轴选择与目标力 | `compliance_task_selection_left/right` + `compliance_force_setpoint_left/right` |
 | 位控轴 `S=0` | `v = K/(1+D)·Δx + I` |
 | 力控轴 `S=1` | `v = (F_err + I·leak)/D`，再经 `vel_lpf` 低通；`\|F_err\|<deadband` 输出 0 防重力残差漂移 |
 | 速度与位移限幅 | 进 QP/DLS 前的 `v_des` 与行程上限 |
