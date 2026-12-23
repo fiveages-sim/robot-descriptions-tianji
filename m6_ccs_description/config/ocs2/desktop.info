@@ -119,22 +119,22 @@ inputCost
     {
         arm
         {
-            scaling 5e-2
+            scaling 1e-3
 
-            (0,0)    0.5     ; left_joint1
-            (1,1)    0.5     ; left_joint2
-            (2,2)    0.5     ; left_joint3
-            (3,3)    0.5     ; left_joint4
-            (4,4)    0.1     ; left_joint5
-            (5,5)    0.1     ; left_joint6
-            (6,6)    0.1     ; left_joint7
-            (7,7)    0.5     ; right_joint1
-            (8,8)    0.5     ; right_joint2
-            (9,9)    0.5     ; right_joint3
-            (10,10)  0.5     ; right_joint4
-            (11,11)  0.1     ; right_joint5
-            (12,12)  0.1     ; right_joint6
-            (13,13)  0.1     ; right_joint7
+            (0,0)    5.0     ; left_joint1
+            (1,1)    5.0     ; left_joint2
+            (2,2)    5.0     ; left_joint3
+            (3,3)    5.0     ; left_joint4
+            (4,4)    5.0     ; left_joint5
+            (5,5)    5.0     ; left_joint6
+            (6,6)    5.0     ; left_joint7
+            (7,7)    5.0     ; right_joint1
+            (8,8)    5.0     ; right_joint2
+            (9,9)    5.0     ; right_joint3
+            (10,10)  5.0     ; right_joint4
+            (11,11)  5.0     ; right_joint5
+            (12,12)  5.0     ; right_joint6
+            (13,13)  5.0     ; right_joint7
         }
     }
 }
@@ -144,13 +144,13 @@ endEffector
     dualArmMode true
     leftArm
     {
-        muPosition      100.0
-        muOrientation   50.0
+        muPosition      10.0
+        muOrientation   5.0
     }
     rightArm
     {
-        muPosition      100.0
-        muOrientation   50.0
+        muPosition      10.0
+        muOrientation   5.0
     }
 }
 
@@ -159,13 +159,13 @@ finalEndEffector
     dualArmMode true
     leftArm
     {
-        muPosition      200.0
-        muOrientation   100.0
+        muPosition      10.0
+        muOrientation   5.0
     }
     rightArm
     {
-        muPosition      200.0
-        muOrientation   100.0
+        muPosition      10.0
+        muOrientation   5.0
     }
 }
 

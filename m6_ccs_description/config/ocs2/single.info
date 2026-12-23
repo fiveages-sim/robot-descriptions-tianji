@@ -110,15 +110,15 @@ inputCost
     {
         arm
         {
-            scaling 5e-2
+            scaling 1e-3
 
-            (0,0)    0.5     ; joint1
-            (1,1)    0.5     ; joint2
-            (2,2)    0.5     ; joint3
-            (3,3)    0.5     ; joint4
-            (4,4)    0.1     ; joint5
-            (5,5)    0.1     ; joint6
-            (6,6)    0.1     ; joint7
+            (0,0)    5.0     ; joint1
+            (1,1)    5.0     ; joint2
+            (2,2)    5.0     ; joint3
+            (3,3)    5.0     ; joint4
+            (4,4)    5.0     ; joint5
+            (5,5)    5.0     ; joint6
+            (6,6)    5.0     ; joint7
         }
     }
 }
@@ -126,15 +126,15 @@ inputCost
 endEffector
 {
     dualArmMode false
-    muPosition      100.0
-    muOrientation   50.0
+    muPosition      10.0
+    muOrientation   5.0
 }
 
 finalEndEffector
 {
     dualArmMode false
-    muPosition      200.0
-    muOrientation   100.0
+    muPosition      10.0
+    muOrientation   5.0
 }
 
 ; 关节位置限位来自本模型 URDF，以 relaxed barrier 软惩罚实现。
