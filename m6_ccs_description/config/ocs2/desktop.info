@@ -68,7 +68,7 @@ ddp
 
 mpc
 {
-    timeHorizon                     1.0     ; [s] 保留精定位配置的预测时域
+    timeHorizon                     0.2     ; [s]
     solutionTimeWindow              0.2     ; [s]
     coldStart                       false
 
@@ -82,8 +82,8 @@ mpc
 
 rollout
 {
-    AbsTolODE                       1e-5
-    RelTolODE                       1e-3
+    AbsTolODE                       3e-7
+    RelTolODE                       3e-5
     timeStep                        1e-2
     integratorType                  ODE45
     maxNumStepsPerSecond            100000
@@ -113,6 +113,7 @@ initialState
 }
 
 ; R 为 14x14 正对角矩阵，实际速度偏差权重 = scaling * 对角值。
+; 手臂速度代价的实际对角权重为 J1–J4 0.004，J5–J7 0.003（已计入 scaling）。
 inputCost
 {
     R
@@ -121,20 +122,20 @@ inputCost
         {
             scaling 5e-2
 
-            (0,0)    0.5     ; left_joint1
-            (1,1)    0.5     ; left_joint2
-            (2,2)    0.5     ; left_joint3
-            (3,3)    0.5     ; left_joint4
-            (4,4)    0.1     ; left_joint5
-            (5,5)    0.1     ; left_joint6
-            (6,6)    0.1     ; left_joint7
-            (7,7)    0.5     ; right_joint1
-            (8,8)    0.5     ; right_joint2
-            (9,9)    0.5     ; right_joint3
-            (10,10)  0.5     ; right_joint4
-            (11,11)  0.1     ; right_joint5
-            (12,12)  0.1     ; right_joint6
-            (13,13)  0.1     ; right_joint7
+            (0,0)    0.08    ; left_joint1
+            (1,1)    0.08    ; left_joint2
+            (2,2)    0.08    ; left_joint3
+            (3,3)    0.08    ; left_joint4
+            (4,4)    0.06    ; left_joint5
+            (5,5)    0.06    ; left_joint6
+            (6,6)    0.06    ; left_joint7
+            (7,7)    0.08    ; right_joint1
+            (8,8)    0.08    ; right_joint2
+            (9,9)    0.08    ; right_joint3
+            (10,10)  0.08    ; right_joint4
+            (11,11)  0.06    ; right_joint5
+            (12,12)  0.06    ; right_joint6
+            (13,13)  0.06    ; right_joint7
         }
     }
 }
@@ -144,13 +145,13 @@ endEffector
     dualArmMode true
     leftArm
     {
-        muPosition      100.0
-        muOrientation   50.0
+        muPosition      36.0
+        muOrientation   12.0
     }
     rightArm
     {
-        muPosition      100.0
-        muOrientation   50.0
+        muPosition      36.0
+        muOrientation   12.0
     }
 }
 
@@ -159,29 +160,33 @@ finalEndEffector
     dualArmMode true
     leftArm
     {
-        muPosition      200.0
-        muOrientation   100.0
+        muPosition      4.0
+        muOrientation   1.0
     }
     rightArm
     {
-        muPosition      200.0
-        muOrientation   100.0
+        muPosition      4.0
+        muOrientation   1.0
     }
 }
 
-; 关节位置限位来自本模型 URDF，以 relaxed barrier 软惩罚实现。
+; 从模型 URDF 读取上下限，手臂关节仅在接近限位时受罚。
 jointPositionLimits
 {
     activate                        true
     mu                              1e-3
     delta                           1e-3
+    penaltyType                     smoothThresholdBarrier
+    activationDistance              0.08    ; rad，手臂关节距上限或下限的激活距离
 }
 
 ; 速度上下限为 14 维列向量 (i,0)，以软惩罚实现，并非硬裁剪。
 jointVelocityLimits
 {
-    mu      1e-2
-    delta   1e-3
+    penaltyType                     smoothThresholdBarrier
+    activationRatio                 0.8     ; 手臂关节速度超过各自软限速的 80% 时开始惩罚
+    mu                              1.5e-4
+    delta                           1e-3
 
     lowerBound
     {

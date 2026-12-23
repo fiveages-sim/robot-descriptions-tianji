@@ -80,8 +80,8 @@ mpc
 
 rollout
 {
-    AbsTolODE                       1e-5
-    RelTolODE                       1e-3
+    AbsTolODE                       1e-6
+    RelTolODE                       1e-4
     timeStep                        1e-2
     integratorType                  ODE45
     maxNumStepsPerSecond            100000
@@ -104,6 +104,7 @@ initialState
 }
 
 ; R 为 7x7 正对角矩阵，实际速度偏差权重 = scaling * 对角值。
+; 手臂 R 对角值已补偿原限速惩罚的零速曲率，缩放后增加 2 × 0.01 / vmax²。
 inputCost
 {
     R
@@ -112,13 +113,13 @@ inputCost
         {
             scaling 5e-2
 
-            (0,0)    0.5     ; joint1
-            (1,1)    0.5     ; joint2
-            (2,2)    0.5     ; joint3
-            (3,3)    0.5     ; joint4
-            (4,4)    0.1     ; joint5
-            (5,5)    0.1     ; joint6
-            (6,6)    0.1     ; joint7
+            (0,0)    0.66227839     ; joint1
+            (1,1)    0.66227839     ; joint2
+            (2,2)    0.66227839     ; joint3
+            (3,3)    0.66227839     ; joint4
+            (4,4)    0.26227839     ; joint5
+            (5,5)    0.26227839     ; joint6
+            (6,6)    0.26227839     ; joint7
         }
     }
 }
@@ -126,30 +127,34 @@ inputCost
 endEffector
 {
     dualArmMode false
-    muPosition      100.0
-    muOrientation   50.0
+    muPosition      120.0
+    muOrientation   55.0
 }
 
 finalEndEffector
 {
     dualArmMode false
-    muPosition      200.0
-    muOrientation   100.0
+    muPosition      25.0
+    muOrientation   7.0
 }
 
-; 关节位置限位来自本模型 URDF，以 relaxed barrier 软惩罚实现。
+; 从模型 URDF 读取上下限，手臂关节仅在接近限位时受罚。
 jointPositionLimits
 {
     activate                        true
-    mu                              1e-3
+    mu                              1.3e-3
     delta                           1e-3
+    penaltyType                     smoothThresholdBarrier
+    activationDistance              0.20    ; rad，手臂关节距上限或下限的激活距离
 }
 
 ; 速度上下限为 7 维列向量 (i,0)，以软惩罚实现，并非硬裁剪。
 jointVelocityLimits
 {
-    mu      1e-2
-    delta   1e-3
+    penaltyType                     smoothThresholdBarrier
+    activationRatio                 0.8     ; 手臂关节速度超过各自软限速的 80% 时开始惩罚
+    mu                              0.01563305
+    delta                           1e-3
 
     lowerBound
     {
